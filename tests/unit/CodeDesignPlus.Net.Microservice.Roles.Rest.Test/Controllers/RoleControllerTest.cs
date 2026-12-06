@@ -5,7 +5,7 @@ using CodeDesignPlus.Net.Microservice.Roles.Rest.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Xunit;
-using MediatR;
+using Mediator;
 using CodeDesignPlus.Net.Microservice.Roles.Application.Role.DataTransferObjects;
 using CodeDesignPlus.Net.Microservice.Roles.Application.Role.Queries.GetAllRole;
 using CodeDesignPlus.Net.Microservice.Roles.Application.Role.Queries.GetRoleById;

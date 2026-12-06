@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Roles.Application.Role.Queries.GetRoleById;
 
-public class GetRoleByIdQueryHandler(IRoleRepository repository, IMapper mapper, ICacheManager cacheManager) : IRequestHandler<GetRoleByIdQuery, RoleDto>
+public class GetRoleByIdQueryHandler(IRoleRepository repository, IMapper mapper, ICacheManager cacheManager) : IQueryHandler<GetRoleByIdQuery, RoleDto>
 {
-    public async Task<RoleDto> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<RoleDto> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

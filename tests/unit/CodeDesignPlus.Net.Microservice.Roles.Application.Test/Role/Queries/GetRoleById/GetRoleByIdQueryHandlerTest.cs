@@ -31,7 +31,7 @@ public class GetRoleByIdQueryHandlerTest
         GetRoleByIdQuery request = null!;
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
         
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
@@ -93,7 +93,7 @@ public class GetRoleByIdQueryHandlerTest
         repositoryMock.Setup(x => x.FindAsync<RoleAggregate>(request.Id, It.IsAny<CancellationToken>())).ReturnsAsync((RoleAggregate)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.RoleNotFound.GetMessage(), exception.Message);
         Assert.Equal(Errors.RoleNotFound.GetCode(), exception.Code);
