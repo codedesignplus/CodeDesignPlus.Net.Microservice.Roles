@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 using CodeDesignPlus.Net.Microservice.Roles.Application.Role.DataTransferObjects;
 
@@ -14,6 +15,7 @@ namespace CodeDesignPlus.Net.Microservice.Roles.Rest.Controllers;
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Roles")]
 public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
@@ -27,6 +29,7 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of roles.</returns>
     [HttpGet]
+    [Description("Consultar los roles")]
     [ProducesResponseType<Pagination<RoleDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetRoles([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -42,6 +45,7 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The role.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar un rol por id")]
     [ProducesResponseType<RoleDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetRoleById(Guid id, CancellationToken cancellationToken)
     {
@@ -61,6 +65,7 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The role was created.</returns>
     [HttpPost]
+    [Description("Crear un rol")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateRole([FromBody] CreateRoleDto data, CancellationToken cancellationToken)
     {
@@ -80,6 +85,7 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The role was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar un rol")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateRole(Guid id, [FromBody] UpdateRoleDto data, CancellationToken cancellationToken)
     {
@@ -100,6 +106,7 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The role was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar un rol")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteRole(Guid id, CancellationToken cancellationToken)
     {
