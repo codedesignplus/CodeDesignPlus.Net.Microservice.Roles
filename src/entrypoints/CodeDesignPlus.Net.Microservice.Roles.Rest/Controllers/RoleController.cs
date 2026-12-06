@@ -4,8 +4,12 @@ using CodeDesignPlus.Net.Microservice.Roles.Application.Role.DataTransferObjects
 namespace CodeDesignPlus.Net.Microservice.Roles.Rest.Controllers;
 
 /// <summary>
-/// Controller for managing the Roles.
+/// Roles: the catalog of the groups people are assigned to, such as an administrator or an accountant. Each role has
+/// a name and a description; what it is allowed to do is configured in the access control service.
 /// </summary>
+/// <remarks>
+/// Every operation needs a token.
+/// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
@@ -13,11 +17,15 @@ namespace CodeDesignPlus.Net.Microservice.Roles.Rest.Controllers;
 public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
-    /// Get all Roles.
+    /// Lists the roles
     /// </summary>
-    /// <param name="criteria">Criteria for filtering and sorting the Roles.</param>
+    /// <remarks>
+    /// Filter, sort and page with the query parameters. For example, the active roles by name:
+    /// <c>filters=isActive=true&amp;orderBy=name</c>. Deleted roles are not listed.
+    /// </remarks>
+    /// <param name="criteria">Filters, order and paging.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Collection of Roles.</returns>
+    /// <returns>A page of roles.</returns>
     [HttpGet]
     [ProducesResponseType<Pagination<RoleDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetRoles([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
@@ -28,11 +36,11 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Get a Role by its ID.
+    /// Gets a role
     /// </summary>
-    /// <param name="id">The unique identifier of the Role.</param>
+    /// <param name="id">The identifier of the role.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The Role.</returns>
+    /// <returns>The role.</returns>
     [HttpGet("{id}")]
     [ProducesResponseType<RoleDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetRoleById(Guid id, CancellationToken cancellationToken)
@@ -43,12 +51,17 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Create a new Role.
+    /// Creates a role
     /// </summary>
-    /// <param name="data">Data for creating the Role.</param>
+    /// <remarks>
+    /// The new role is active. The client generates the identifier, so the request can be sent again safely after a
+    /// network failure: a second request with the same identifier changes nothing.
+    /// </remarks>
+    /// <param name="data">The role.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The role was created.</returns>
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateRole([FromBody] CreateRoleDto data, CancellationToken cancellationToken)
     {
         await mediator.Send(mapper.Map<CreateRoleCommand>(data), cancellationToken);
@@ -57,13 +70,17 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Update an existing Role.
+    /// Updates a role
     /// </summary>
-    /// <param name="id">The unique identifier of the Role.</param>
-    /// <param name="data">Data for updating the Role.</param>
+    /// <remarks>
+    /// Replaces the name, the description and whether the role can be assigned.
+    /// </remarks>
+    /// <param name="id">The identifier of the role.</param>
+    /// <param name="data">The new data of the role.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The role was updated.</returns>
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateRole(Guid id, [FromBody] UpdateRoleDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -74,12 +91,16 @@ public class RoleController(IMediator mediator, IMapper mapper) : ControllerBase
     }
 
     /// <summary>
-    /// Delete an existing Role.
+    /// Deletes a role
     /// </summary>
-    /// <param name="id">The unique identifier of the Role.</param>
+    /// <remarks>
+    /// The role leaves the catalog: it is no longer listed and cannot be changed.
+    /// </remarks>
+    /// <param name="id">The identifier of the role.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The role was deleted.</returns>
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteRole(Guid id, CancellationToken cancellationToken)
     {
         await mediator.Send(new DeleteRoleCommand(id), cancellationToken);

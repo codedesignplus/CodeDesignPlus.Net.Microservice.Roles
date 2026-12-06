@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Roles.Application.Role.Commands.DeleteRole;
 
-public class DeleteRoleCommandHandler(IRoleRepository repository, IUserContext user, IPubSub pubsub) : IRequestHandler<DeleteRoleCommand>
+public class DeleteRoleCommandHandler(IRoleRepository repository, IUserContext user, IPubSub pubsub) : ICommandHandler<DeleteRoleCommand>
 {
-    public async Task Handle(DeleteRoleCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(DeleteRoleCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -15,5 +15,7 @@ public class DeleteRoleCommandHandler(IRoleRepository repository, IUserContext u
         await repository.DeleteAsync<RoleAggregate>(aggregate.Id, cancellationToken);
 
         await pubsub.PublishAsync(aggregate.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Roles.Application.Role.Commands.UpdateRole;
 
-public class UpdateRoleCommandHandler(IRoleRepository repository, IUserContext user, IPubSub pubsub) : IRequestHandler<UpdateRoleCommand>
+public class UpdateRoleCommandHandler(IRoleRepository repository, IUserContext user, IPubSub pubsub) : ICommandHandler<UpdateRoleCommand>
 {
-    public async Task Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -15,5 +15,7 @@ public class UpdateRoleCommandHandler(IRoleRepository repository, IUserContext u
         await repository.UpdateAsync(role, cancellationToken);
 
         await pubsub.PublishAsync(role.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }
