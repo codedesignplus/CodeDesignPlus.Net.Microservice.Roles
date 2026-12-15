@@ -53,4 +53,11 @@ public class RoleAggregate(Guid id) : AggregateRootBase(id)
 
         AddEvent(RoleDeletedDomainEvent.Create(Id, Name, Description, IsActive));
     }
+
+    /// <summary>
+    /// Fotografía un rol para la copia que la pide al arrancar (pendings/748). No la añade a los eventos del agregado: la
+    /// publica el SDK dirigida a quien la pidió.
+    /// </summary>
+    /// <returns>La foto.</returns>
+    public RoleSnapshotDomainEvent TakeSnapshot() => new(Id, Name, IsActive, IsDeleted);
 }

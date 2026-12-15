@@ -17,4 +17,16 @@ public class RoleRepository(IServiceProvider serviceProvider, IOptions<MongoOpti
             return false;
         }
     }
+
+    /// <inheritdoc/>
+    public Task<List<RoleAggregate>> GetSnapshotPageAsync(int page, int pageSize, CancellationToken cancellationToken)
+    {
+        // Van también los borrados, marcados: la copia los quita de sus listas aunque no estuviera escuchando al borrarse.
+        return GetCollection<RoleAggregate>()
+            .Find(Builders<RoleAggregate>.Filter.Empty)
+            .SortBy(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Limit(pageSize)
+            .ToListAsync(cancellationToken);
+    }
 }
